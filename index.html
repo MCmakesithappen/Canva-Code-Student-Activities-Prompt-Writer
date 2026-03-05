@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canva Code Prompt Writer – NC Standard Course of Study</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #e2f0fb;
+    }
+
+    /* HEADER */
+    .header {
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 28px 32px 20px;
+    }
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-icon { font-size: 38px; }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* GRID */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      font-family: sans-serif;
+      letter-spacing: 0.01em;
+    }
+    label .req { color: #f87171; margin-left: 2px; }
+    label .opt {
+      color: rgba(255,255,255,0.35);
+      font-size: 11px;
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #e2f0fb;
+      font-size: 14px;
+      font-family: sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(99,179,237,0.6);
+    }
+    select { cursor: pointer; }
+    select option { background: #1a3040; color: #e2f0fb; }
+    textarea { resize: vertical; line-height: 1.6; }
+
+    .dok-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #7dd3fc;
+      font-family: sans-serif;
+      font-style: italic;
+    }
+
+    /* ACTIVITIES */
+    .activities-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      font-family: sans-serif;
+      margin-bottom: 14px;
+    }
+    .cat-title {
+      font-size: 11px;
+      font-family: sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 8px;
+      margin-top: 4px;
+    }
+    .cat-block { margin-bottom: 14px; }
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .act-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: inherit;
+    }
+    .act-btn:hover {
+      border-color: rgba(99,179,237,0.4);
+      background: rgba(99,179,237,0.08);
+    }
+    .act-btn.active {
+      background: rgba(99,179,237,0.2);
+      border-color: #63b3ed;
+    }
+    .act-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .act-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f2027;
+    }
+    .act-btn.active .act-check {
+      background: #63b3ed;
+      border-color: #63b3ed;
+    }
+    .act-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e0;
+      font-family: sans-serif;
+    }
+    .act-btn.active .act-name { color: #e2f0fb; }
+    .act-desc {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      font-family: sans-serif;
+      padding-left: 24px;
+    }
+
+    /* PROMPT BOX */
+    .prompt-box {
+      background: rgba(255,255,255,0.03);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s;
+      margin-bottom: 20px;
+    }
+    .prompt-box.ready {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(99,179,237,0.4);
+    }
+    .prompt-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .prompt-box.ready .prompt-header {
+      background: rgba(99,179,237,0.08);
+    }
+    .prompt-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.3);
+      font-family: sans-serif;
+    }
+    .prompt-box.ready .prompt-title { color: #e2f0fb; }
+    .prompt-hint { font-size: 11px; color: rgba(255,255,255,0.3); font-family: sans-serif; }
+    .btn-row { display: flex; gap: 8px; }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 6px 14px;
+      color: rgba(255,255,255,0.5);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: sans-serif;
+      transition: all 0.15s;
+    }
+    .btn-reset:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.8); }
+
+    .btn-copy {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 18px;
+      color: rgba(255,255,255,0.3);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: not-allowed;
+      font-family: sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-copy.ready {
+      background: #63b3ed;
+      color: #0f2027;
+      cursor: pointer;
+    }
+    .btn-copy.ready:hover { background: #90cdf4; }
+    .btn-copy.copied { background: #22c55e !important; color: #fff !important; }
+
+    .prompt-body {
+      padding: 18px 20px;
+      min-height: 120px;
+    }
+    .prompt-placeholder {
+      color: rgba(255,255,255,0.2);
+      font-family: sans-serif;
+      font-size: 14px;
+      text-align: center;
+      padding-top: 30px;
+    }
+    #prompt-output {
+      margin: 0;
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #e2f0fb;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* HOW TO USE */
+    .how-to {
+      background: rgba(251,191,36,0.07);
+      border: 1px solid rgba(251,191,36,0.2);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .how-to-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbbf24;
+      font-family: sans-serif;
+      margin-bottom: 8px;
+    }
+    .how-to ol {
+      padding-left: 18px;
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      font-family: sans-serif;
+      line-height: 2;
+    }
+    .how-to strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-icon">🎨</div>
+    <div>
+      <h1>Canva Code Prompt Writer</h1>
+      <p>For NC Standard Course of Study &nbsp;•&nbsp; Copy &amp; paste into Canva AI → Code</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Row 1: Subject + Grade -->
+  <div class="grid-2">
+    <div class="field">
+      <label for="subject">NC Subject Area</label>
+      <select id="subject">
+        <option value="">— Select subject —</option>
+        <option>Arts Education</option>
+        <option>Career and Technical Education</option>
+        <option>Computer Science</option>
+        <option>English Language Arts</option>
+        <option>Healthful Living</option>
+        <option>Information and Technology Literacy</option>
+        <option>Mathematics</option>
+        <option>Science</option>
+        <option>Social Studies</option>
+        <option>World Languages</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="grade">Grade Level <span class="req">*</span></label>
+      <select id="grade">
+        <option value="">— Select grade —</option>
+        <option>Kindergarten</option>
+        <option>1st Grade</option>
+        <option>2nd Grade</option>
+        <option>3rd Grade</option>
+        <option>4th Grade</option>
+        <option>5th Grade</option>
+        <option>6th Grade</option>
+        <option>7th Grade</option>
+        <option>8th Grade</option>
+        <option>9th Grade</option>
+        <option>10th Grade</option>
+        <option>11th Grade</option>
+        <option>12th Grade</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Standard Code -->
+  <div class="field">
+    <label for="std-code">NC Standard Code <span class="opt">optional &nbsp;e.g. ELA.7.RI.6</span></label>
+    <input type="text" id="std-code" placeholder="e.g., 7.RI.6 or NC.M1.A-CED.1" />
+  </div>
+
+  <!-- Standard Description -->
+  <div class="field">
+    <label for="std-desc">Description of Standard <span class="req">*</span></label>
+    <textarea id="std-desc" rows="3"
+      placeholder="Paste or type the full NC standard here... e.g., 'Determine an author's point of view or purpose in a text and analyze how the author distinguishes their position from others.'"></textarea>
+  </div>
+
+  <!-- Row 2: DOK + Num Questions -->
+  <div class="grid-2">
+    <div class="field">
+      <label for="dok">Depth of Knowledge (DOK)</label>
+      <select id="dok">
+        <option value="">— Select DOK level —</option>
+        <option value="DOK 1">DOK 1 – Recall &amp; Reproduction</option>
+        <option value="DOK 2">DOK 2 – Skills &amp; Concepts</option>
+        <option value="DOK 3">DOK 3 – Strategic Thinking</option>
+        <option value="DOK 4">DOK 4 – Extended Thinking</option>
+      </select>
+      <div class="dok-hint" id="dok-hint"></div>
+    </div>
+    <div class="field">
+      <label for="num-q">Number of Questions / Items</label>
+      <input type="number" id="num-q" min="1" max="50" value="10" />
+    </div>
+  </div>
+
+  <!-- Activity Selector -->
+  <div class="field">
+    <div class="activities-label">
+      Choose Canva Code Activity Type(s) <span class="req">*</span>
+      <span class="opt">select one or more</span>
+    </div>
+    <div id="activity-container"></div>
+  </div>
+
+  <!-- Extra Notes -->
+  <div class="field">
+    <label for="notes">Additional Teacher Notes <span class="opt">optional</span></label>
+    <textarea id="notes" rows="3"
+      placeholder="Add any specific content to include, visual preferences, language accommodations, or special instructions for Canva AI..."></textarea>
+  </div>
+
+  <!-- GENERATED PROMPT -->
+  <div class="prompt-box" id="prompt-box">
+    <div class="prompt-header">
+      <div class="prompt-title">
+        <span>📋</span>
+        <span>Your Canva Code Prompt</span>
+        <span class="prompt-hint" id="prompt-hint">— fill in required fields to generate</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-reset" onclick="resetForm()">Reset</button>
+        <button class="btn-copy" id="copy-btn" onclick="copyPrompt()">Copy Prompt</button>
+      </div>
+    </div>
+    <div class="prompt-body">
+      <p class="prompt-placeholder" id="prompt-placeholder">
+        Your generated prompt will appear here once you fill in the required fields above ✦
+      </p>
+      <pre id="prompt-output" style="display:none;"></pre>
+    </div>
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="how-to">
+    <div class="how-to-title">📌 How to use in Canva</div>
+    <ol>
+      <li>Fill out the form above and click <strong>Copy Prompt</strong></li>
+      <li>Open Canva → click <strong>Canva AI</strong> from the homepage or left panel</li>
+      <li>Select <strong>Code</strong> (or "Code for Me")</li>
+      <li>Paste your prompt into the text box and hit Enter</li>
+      <li>Review the content for accuracy, then click <strong>Generate</strong></li>
+      <li>Use <strong>"Use in a design"</strong> to embed it in your presentation or doc</li>
+    </ol>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────────────────────
+  const DOK_DESCS = {
+    "DOK 1": "Recall facts, definitions, simple procedures",
+    "DOK 2": "Apply concepts, interpret info, classify/compare",
+    "DOK 3": "Reason, justify, draw conclusions, cite evidence",
+    "DOK 4": "Synthesize across topics, real-world application"
+  };
+
+  const ACTIVITIES = [
+    {
+      category: "Quiz & Assessment",
+      items: [
+        { id: "multiple_choice_quiz", label: "Multiple Choice Quiz", desc: "Questions with instant feedback & score tracker" },
+        { id: "true_false_quiz",      label: "True/False Quiz",       desc: "Quick true/false with explanations" },
+        { id: "fill_blank",           label: "Fill-in-the-Blank",     desc: "Type answers to complete sentences or equations" },
+        { id: "exit_ticket",          label: "Exit Ticket",           desc: "Short 3–5 question formative check" }
+      ]
+    },
+    {
+      category: "Flashcards & Memory",
+      items: [
+        { id: "flashcard_flip",  label: "Flashcard Flip Game",   desc: "Flip cards to reveal answers, self-paced" },
+        { id: "memory_match",    label: "Memory Match Game",     desc: "Flip card pairs to match terms/definitions" },
+        { id: "vocab_matching",  label: "Vocabulary Matching",   desc: "Match terms to definitions or images" }
+      ]
+    },
+    {
+      category: "Sorting & Sequencing",
+      items: [
+        { id: "drag_drop_sort",  label: "Drag-and-Drop Sorting", desc: "Sort items into categories or groups" },
+        { id: "sequencing",      label: "Sequencing Activity",   desc: "Put steps, events, or stages in order" },
+        { id: "concept_org",     label: "Concept Organizer",     desc: "Build relationships between connected ideas" }
+      ]
+    },
+    {
+      category: "Interactive Visuals",
+      items: [
+        { id: "clickable_diagram",   label: "Clickable Diagram",     desc: "Click labeled parts to reveal names/functions" },
+        { id: "interactive_timeline",label: "Interactive Timeline",  desc: "Explore events chronologically with details" },
+        { id: "concept_map",         label: "Concept Map",           desc: "Click nodes to explore connected ideas" },
+        { id: "simulation",          label: "Simulation / Demo",     desc: "Manipulate variables and see outcomes in real time" }
+      ]
+    },
+    {
+      category: "Games",
+      items: [
+        { id: "tictactoe_quiz",   label: "Tic-Tac-Toe Quiz",        desc: "Answer correctly to place your X or O" },
+        { id: "pixel_art_reveal", label: "Pixel Art Reveal",         desc: "Correct answers reveal a hidden image" },
+        { id: "jeopardy",         label: "Jeopardy-Style Game Show", desc: "Category boards with point values" },
+        { id: "escape_room",      label: "Escape Room / Puzzle",     desc: "Solve clues to unlock the next stage" },
+        { id: "word_search",      label: "Word Search",              desc: "Find vocabulary words hidden in a grid" },
+        { id: "crossword",        label: "Crossword Puzzle",         desc: "Fill in answers based on clues" }
+      ]
+    },
+    {
+      category: "Tools & Trackers",
+      items: [
+        { id: "calculator",       label: "Subject Calculator / Tool",  desc: "Custom calculator or formula tool" },
+        { id: "progress_tracker", label: "Learning Progress Tracker",  desc: "Checklist with progress bar and goals" },
+        { id: "interactive_form", label: "Interactive Form / Survey",  desc: "Collect responses or reflections" }
+      ]
+    }
+  ];
+
+  // ── BUILD ACTIVITY BUTTONS ────────────────────────────────────────────────
+  const container = document.getElementById('activity-container');
+  const selected = new Set();
+
+  ACTIVITIES.forEach(cat => {
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+
+    const title = document.createElement('div');
+    title.className = 'cat-title';
+    title.textContent = cat.category;
+    block.appendChild(title);
+
+    const grid = document.createElement('div');
+    grid.className = 'activity-grid';
+
+    cat.items.forEach(act => {
+      const btn = document.createElement('button');
+      btn.className = 'act-btn';
+      btn.dataset.id = act.id;
+      btn.innerHTML = `
+        <div class="act-row">
+          <div class="act-check"></div>
+          <span class="act-name">${act.label}</span>
+        </div>
+        <div class="act-desc">${act.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        if (selected.has(act.id)) {
+          selected.delete(act.id);
+          btn.classList.remove('active');
+          btn.querySelector('.act-check').textContent = '';
+        } else {
+          selected.add(act.id);
+          btn.classList.add('active');
+          btn.querySelector('.act-check').textContent = '✓';
+        }
+        updatePrompt();
+      });
+      grid.appendChild(btn);
+    });
+
+    block.appendChild(grid);
+    container.appendChild(block);
+  });
+
+  // ── DOK HINT ─────────────────────────────────────────────────────────────
+  document.getElementById('dok').addEventListener('change', function() {
+    const hint = document.getElementById('dok-hint');
+    hint.textContent = DOK_DESCS[this.value] || '';
+    updatePrompt();
+  });
+
+  // ── LIVE UPDATE ───────────────────────────────────────────────────────────
+  ['subject','grade','std-code','std-desc','num-q','notes'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updatePrompt);
+    document.getElementById(id).addEventListener('change', updatePrompt);
+  });
+
+  function buildPrompt() {
+    const subject   = document.getElementById('subject').value.trim();
+    const grade     = document.getElementById('grade').value.trim();
+    const stdCode   = document.getElementById('std-code').value.trim();
+    const stdDesc   = document.getElementById('std-desc').value.trim();
+    const dok       = document.getElementById('dok').value.trim();
+    const numQ      = document.getElementById('num-q').value.trim();
+    const notes     = document.getElementById('notes').value.trim();
+
+    if (!grade || !stdDesc || selected.size === 0) return '';
+
+    // Build activity label list
+    const allItems = ACTIVITIES.flatMap(c => c.items);
+    const labels = [...selected].map(id => allItems.find(a => a.id === id)?.label).filter(Boolean);
+    const actList = labels.length === 1
+      ? labels[0]
+      : labels.slice(0, -1).join(', ') + ', and ' + labels[labels.length - 1];
+
+    const dokInfo = dok ? `${dok} \u2013 ${DOK_DESCS[dok]}` : '';
+
+    let p = `Create an interactive ${actList} activity for ${grade} students`;
+    if (subject) p += ` in ${subject}`;
+    p += `.\n\n`;
+
+    if (stdCode) p += `**NC Standard:** ${stdCode}\n`;
+    p += `**Standard Description:** ${stdDesc}\n`;
+    if (dokInfo) p += `**Depth of Knowledge:** ${dokInfo}\n`;
+    if (numQ)    p += `**Number of Questions/Items:** ${numQ}\n`;
+
+    p += `\n**Design Requirements:**\n`;
+    p += `- Make all content appropriate for ${grade} students \u2014 use ${grade}-level vocabulary and reading complexity.\n`;
+    p += `- Include a clear title, instructions, and a score or progress tracker.\n`;
+    p += `- Provide immediate feedback after each question or interaction.\n`;
+    p += `- Use a clean, colorful, and visually engaging design that appeals to ${grade} students.\n`;
+    p += `- All content must align directly to the NC Standard above.\n`;
+
+    if (dok === 'DOK 1') p += `- Focus questions on factual recall, basic definitions, and simple identification.\n`;
+    else if (dok === 'DOK 2') p += `- Include questions that require students to apply concepts, classify, compare, or interpret information.\n`;
+    else if (dok === 'DOK 3') p += `- Include questions requiring reasoning, justification, or drawing conclusions from evidence.\n`;
+    else if (dok === 'DOK 4') p += `- Include complex, multi-step tasks that ask students to synthesize ideas or apply knowledge to a real-world scenario.\n`;
+
+    if (notes) p += `\n**Additional Notes from Teacher:**\n${notes}\n`;
+
+    p += `\nBuild this as a fully functional HTML/JavaScript interactive that works inside Canva Code. Make sure all questions and content are factually accurate and grade-appropriate before writing any code.`;
+
+    return p;
+  }
+
+  function updatePrompt() {
+    const prompt = buildPrompt();
+    const box        = document.getElementById('prompt-box');
+    const output     = document.getElementById('prompt-output');
+    const placeholder= document.getElementById('prompt-placeholder');
+    const hint       = document.getElementById('prompt-hint');
+    const copyBtn    = document.getElementById('copy-btn');
+
+    if (prompt) {
+      box.classList.add('ready');
+      output.textContent = prompt;
+      output.style.display = 'block';
+      placeholder.style.display = 'none';
+      hint.style.display = 'none';
+      copyBtn.classList.add('ready');
+      copyBtn.classList.remove('copied');
+      copyBtn.textContent = 'Copy Prompt';
+    } else {
+      box.classList.remove('ready');
+      output.style.display = 'none';
+      placeholder.style.display = 'block';
+      hint.style.display = 'inline';
+      copyBtn.classList.remove('ready','copied');
+      copyBtn.textContent = 'Copy Prompt';
+    }
+  }
+
+  // ── COPY ──────────────────────────────────────────────────────────────────
+  function copyPrompt() {
+    const prompt = buildPrompt();
+    if (!prompt) return;
+
+    const btn = document.getElementById('copy-btn');
+
+    function markCopied() {
+      btn.classList.add('copied');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = 'Copy Prompt';
+      }, 2500);
+    }
+
+    // Modern clipboard API first
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(markCopied).catch(fallback);
+    } else {
+      fallback();
+    }
+
+    function fallback() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = prompt;
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        markCopied();
+      } catch(e) {
+        // Last resort: select text so user can Ctrl+C manually
+        const pre = document.getElementById('prompt-output');
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'Text selected — press Ctrl+C';
+      }
+    }
+  }
+
+  // ── RESET ─────────────────────────────────────────────────────────────────
+  function resetForm() {
+    ['subject','grade','std-code','dok','num-q'].forEach(id => {
+      document.getElementById(id).value = id === 'num-q' ? '10' : '';
+    });
+    document.getElementById('std-desc').value = '';
+    document.getElementById('notes').value = '';
+    document.getElementById('dok-hint').textContent = '';
+    selected.clear();
+    document.querySelectorAll('.act-btn').forEach(btn => {
+      btn.classList.remove('active');
+      btn.querySelector('.act-check').textContent = '';
+    });
+    updatePrompt();
+  }
+</script>
+</body>
+</html>
